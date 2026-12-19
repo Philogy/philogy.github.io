@@ -111,6 +111,7 @@ deploy() {
   git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
   git update-ref -d HEAD
+  git read-tree --empty
   git add -A
   git commit -m "[Automation] Site update No.${GITHUB_RUN_NUMBER}"
 

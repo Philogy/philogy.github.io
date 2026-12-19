@@ -2,7 +2,10 @@
 
 source "https://rubygems.org"
 
-gem "jekyll-theme-chirpy", "~> 5.2", ">= 5.2.1"
+gem "jekyll-theme-chirpy", "~> 5.6", ">= 5.6.1"
+
+# Ruby 3.4+ no longer bundles bigdecimal, which liquid 4 requires
+gem "bigdecimal"
 
 group :test do
   gem "html-proofer", "~> 3.18"

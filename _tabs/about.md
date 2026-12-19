@@ -7,19 +7,14 @@ math: true
 
 ## Who I am
 
-My name is Philippe, also known under the alias _Philogy_ throughout the web,
-I'm a smart contract developer, auditor and most recently compiler engineer
-working on my own smart contract language (I share some details [in this talk](https://www.youtube.com/watch?v=_lZu1c7tZ-0)).
+My name is Philippe, I work on software verification at [Axiom](https://axiommath.ai/).
+In the past I used to be smart contract developer, auditor and compiler engineer
+working on their own smart contract language.
 
 Currently my areas of interest are:
+- High fidelity formalization of low-level concepts
+- Formal Verification in general
 - Compiler Engineering & Language Design
-  - Security centered lang design
-  - Cutting compiler optimization techniques
-  - How to build IDE-grade parsers
-- Lean4 & automated theorem proving
 - Piano
 
-Follow my on [$\mathbb{X}$](https://x.com/philogy) to receive regular
-updates on when new posts get published.
-
-Last updated: 26. July 2024
+Last updated: 19. December 2026

@@ -11,7 +11,7 @@ tags: [solidity, EVM, security, smart contracts]
 ## Intro
 I participated in the Paradigm CTF 2022 where I was personally able to solve 7 out of the 13 EVM-related challenges (not counting the PVP game 0xMonaco and external underhanded solidity contest). I made a few 0xMonaco cars as well, but at the end we went with the car my teammates made since I was only able to work on mine for a few hours. I did not attempt or look at any of the Cairo / Solana challenges as I felt that I would not be able to do so much in the provided 48h.
 
-Shout out to my team the [notfellows](https://twitter.com/notfellows)! 😄
+Shout out to my team the [notfellows](https://x.com/notfellows)! 😄
 
 
 ### Intro - General EVM Challenge Structure
@@ -346,14 +346,14 @@ This challenge also taught me that I should never give up and always look for st
 
 ## Glossary
 The following is a breakdown of the Paradigm CTF 2022 with links to respsective
-write-ups. Challenges are sorted by total solves. Credit to [0xfoobar's thread](https://twitter.com/0xfoobar/status/1561529252029276161) for links to some of the write-ups.
+write-ups. Challenges are sorted by total solves. Credit to [0xfoobar's thread](https://x.com/0xfoobar/status/1561529252029276161) for links to some of the write-ups.
 
 - ✅ Means personally solved (for 0xMonaco just means participated)
 - ❌ Did not solve
 
 **EVM (Solidity) Challenges:**
 
-- ✅ 0xMonaco ([meta thread](https://twitter.com/abdulsamijay/status/1561821616778141696), [winning car by 0age](https://twitter.com/z0age/status/1561685707650990084), [thread 1](https://twitter.com/sudolabel/status/1561512456291172352))
+- ✅ 0xMonaco ([meta thread](https://x.com/abdulsamijay/status/1561821616778141696), [winning car by 0age](https://x.com/z0age/status/1561685707650990084), [thread 1](https://x.com/sudolabel/status/1561512456291172352))
 - ❌ Solidity Underhanded 2022
 - ❌ Fun Reversing Challenge
 - ❌ [Stealing Sats](https://hackmd.io/@theori/r1gnaGNks#Stealing-Sats)
@@ -361,20 +361,20 @@ write-ups. Challenges are sorted by total solves. Credit to [0xfoobar's thread](
 - ✅ [Just-in-Time]({% post_url 2022-08-22-paradigm-ctf-2022-write-up-collection %}#just-in-time-jit-)
 - ❌ Trapdoooor
 - ✅ [Hint Finance]({% post_url 2022-08-22-paradigm-ctf-2022-write-up-collection %}#hint-finance-) 🏅 (I got first blood)
-- ❌ [Trapdooor](https://twitter.com/elyx0/status/1561532604519747584)
-- ❌ Lockbox 2 ([Stage 4 & 5](https://twitter.com/brockjelmore/status/1561526932860153856))
-- ✅ [Vanity](https://twitter.com/danielvf/status/1561508004423471104)
+- ❌ [Trapdooor](https://x.com/elyx0/status/1561532604519747584)
+- ❌ Lockbox 2 ([Stage 4 & 5](https://x.com/brockjelmore/status/1561526932860153856))
+- ✅ [Vanity](https://x.com/danielvf/status/1561508004423471104)
 - ✅ Sourcecode
 - ✅ [Merkledrop](https://jeiwan.net/posts/my-paradigm-ctf-solutions/)
 - ✅ [Rescue](https://jeiwan.net/posts/my-paradigm-ctf-solutions/)
 - ✅ Random
 
 **Solana Challenges:**
-- ❌ [Solhana 3](https://twitter.com/raggedsec/status/1561514247783256064)
-- ❌ [Solhana 2](https://twitter.com/raggedsec/status/1561514247783256064)
-- ❌ [Solhana 1](https://twitter.com/raggedsec/status/1561514247783256064)
-- ❌ [Otter Swap](https://twitter.com/NotDeGhost/status/1561545438897078273)
-- ❌ [Otter World](https://twitter.com/NotDeGhost/status/1561545438897078273)
+- ❌ [Solhana 3](https://x.com/raggedsec/status/1561514247783256064)
+- ❌ [Solhana 2](https://x.com/raggedsec/status/1561514247783256064)
+- ❌ [Solhana 1](https://x.com/raggedsec/status/1561514247783256064)
+- ❌ [Otter Swap](https://x.com/NotDeGhost/status/1561545438897078273)
+- ❌ [Otter World](https://x.com/NotDeGhost/status/1561545438897078273)
 
 **Cairo Challenges:**
 - ❌ Cairo Auction
@@ -386,5 +386,5 @@ write-ups. Challenges are sorted by total solves. Credit to [0xfoobar's thread](
 
 Found a grammar, spelling or factual error or would like to suggest an improvement? Feel free to
 raise an [issue](https://github.com/Philogy/philogy.github.io/issues) or reach
-out to me on [twitter](https://twitter.com/real_philogy).
+out to me on [twitter](https://x.com/real_philogy).
 

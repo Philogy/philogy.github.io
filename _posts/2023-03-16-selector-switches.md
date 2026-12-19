@@ -1151,11 +1151,11 @@ tricks, optimizing the dispatcher of a larger contract can help shave 10, 20, 40
 which can be a lot in the land of hyper-optimized Huff contracts. 
 
 I hope this post was valuable to you, feel free to give your thoughts and feedback and follow me
-on my Twitter [@real_philogy](https://twitter.com/real_philogy) for more technical crypto content.
+on my Twitter [@real_philogy](https://x.com/real_philogy) for more technical crypto content.
 
 ## Footnotes
 [^1]: Joseph A. Carr, Attribution, via Wikimedia Commons
 [^2]:
     Every contract written in high level languages that target the EVM like Solidity, Vyper, Fe have selector switches by default, however certain MEV bot contracts written in low level languages / assembly may omit an ABI compliant selector switch to save on even more gas.
 
-[^3]: [https://twitter.com/z0age/status/1618704547404468224](https://twitter.com/z0age/status/1618704547404468224)
+[^3]: [https://x.com/z0age/status/1618704547404468224](https://x.com/z0age/status/1618704547404468224)

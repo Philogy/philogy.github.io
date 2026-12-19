@@ -1203,7 +1203,7 @@ finances and finance in general.
 
 I hope I was able to present the stereotypically boring subject of accounting and taxation in an
 engaging and valuable way. If you have any feedback or want to stay updated future finance / smart
-contract content you DM / follow me on [Twitter](https://twitter.com/real_philogy).
+contract content you DM / follow me on [Twitter](https://x.com/real_philogy).
 
 
 [^1]: [Token Tax -  Accounting methods](https://tokentax.co/blog/crypto-accounting-methods)

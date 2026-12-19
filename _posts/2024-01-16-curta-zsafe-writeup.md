@@ -329,12 +329,12 @@ deploy directly to mainnet, test locally before finally redeploying the fixed so
 
 ## Conclusion
 
-Overall this was a very interesting challenge by [Zellic's jazzy](https://twitter.com/ret2jazzy),
+Overall this was a very interesting challenge by [Zellic's jazzy](https://x.com/ret2jazzy),
 taking advantage of some interesting math behind ECDSA and some false assumptions people commonly
 make about the immutability of code. Highly recommend you try it out, feel free to check out the
 code to my solution [on github](https://github.com/Philogy/curta-zsafe-solution) as well. It
 contains not only the challenge and solution contracts but the python script I used to actually run
 the above math and generate the different values.
 
-Feel free provide feedback on this post on [Twitter (X)](https://twitter.com/real_philogy) or
+Feel free provide feedback on this post on [Twitter (X)](https://x.com/real_philogy) or
 simply follow for more smart contract development and CTF content in the future! 😁

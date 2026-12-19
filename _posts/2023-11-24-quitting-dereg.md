@@ -10,7 +10,7 @@ math: true
 ## Introduction
 
 For just over a year now I've been working on a startup called "DeReg", mostly full-time together
-with my amazing brother & co-founder [Dimitri](https://twitter.com/dimidumo). Recently we have
+with my amazing brother & co-founder [Dimitri](https://x.com/dimidumo). Recently we have
 decided to stop the project so that we can each work on other things and pursue things we're more
 interested in.
 
@@ -50,7 +50,7 @@ stray and experiment and I definitely **shouldn't** lock myself in with new resp
 I'm sure about what I want to do. Overall I love my brother and am very happy our first lil' venture
 together had such an amicable ending. ❤️
 
-I'm also forever grateful to [libevm](https://twitter.com/libevm) a dear friend and our only
+I'm also forever grateful to [libevm](https://x.com/libevm) a dear friend and our only
 investor. Their investment has been returned in full in <2 months with a 6% profit. Now I can
 proudly say that "my first venture ever resulted in a profit for all investors with an average
 annualized return of over 50%". 😂😏
@@ -108,4 +108,4 @@ Thanks for reading and allowing me to share some of my personal story with you. 
 away something from this article too. Looking forward to the future. Expect more technical content
 soon. 👀
 
-Follow me on [Twitter ($X$)](https://twitter.com/real_philogy). DM there for inquiries. 📩
+Follow me on [Twitter ($X$)](https://x.com/real_philogy). DM there for inquiries. 📩

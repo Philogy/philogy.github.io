@@ -1,0 +1,11 @@
+{{- $img := resources.Get (strings.TrimPrefix "/assets/" .Destination) }}
+{{- $lazy := cond (gt .Ordinal 0) ` loading="lazy"` "" }}
+{{- if not $img }}
+<img src="{{ .Destination }}" alt="{{ .PlainText }}"{{ $lazy | safeHTMLAttr }}>
+{{- else if eq $img.MediaType.SubType "svg" }}
+<img src="{{ ($img | minify).RelPermalink }}" alt="{{ .PlainText }}"{{ $lazy | safeHTMLAttr }}>
+{{- else }}
+  {{- $out := $img.Process "webp" }}
+  {{- if gt $img.Width 1400 }}{{ $out = $img.Process "resize 1400x webp" }}{{ end }}
+<img src="{{ $out.RelPermalink }}" width="{{ $out.Width }}" height="{{ $out.Height }}" alt="{{ .PlainText }}"{{ $lazy | safeHTMLAttr }}>
+{{- end -}}

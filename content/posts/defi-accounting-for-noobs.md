@@ -1,11 +1,10 @@
 ---
 title: "Beancount: DeFi Accounting For Noobs"
-date: 2023-10-01 20:45
-categories: [acounting, DeFi]
-tags: [DeFi, accounting, beancount]
-
+date: 2023-10-01T20:45:00
+lastmod: 2023-10-01
 ---
 
+> [!WARNING]
 > **Disclaimer**
 >
 > While it should be common sense, just in case someone doesn't understand this: you **should not** blindly listen to a post on
@@ -15,7 +14,6 @@ tags: [DeFi, accounting, beancount]
 > lawyer. The content of this post is meant to be educational and should not be considered
 > professional advice of any kind. If you intend to apply anything from this post do so at your own
 > risk and consult a professional as this post almost definitely contains errors and oversimplifications.
-{: .prompt-warning}
 
 ## Intro
 This blog post will give you a practical introduction to accounting in the context of DeFi.
@@ -28,7 +26,7 @@ daily crypto / DeFi trading activities. 😄
 
 Before diving into the actual content I wanted to lay out some reasons why you might want to learn
 the basics of accounting if you're not already motivated / interested. If you already know why you
-want to learn feel free to skip to the next [section]({% post_url 2023-10-01-defi-accounting-for-noobs %}#-crypto-tax-software--when-to-get-help-from-experts).
+want to learn feel free to skip to the next [section](/posts/defi-accounting-for-noobs/#-crypto-tax-software--when-to-get-help-from-experts).
 
 - Tax Compliance 🥸: If you want to easily and accurately determine your income you need
   a consistent system
@@ -131,22 +129,20 @@ files with the `.beancount` extension. Let's go ahead and create our first ledge
 If you just want to make a small note or remark for yourself you can add a so-called comment by
 prepending the line with a semi-colon `;`:
 
-```
+``` {file="Main.beancount"}
 ; This is a comment
 ; Doesn't matter what I say here beancount won't recognize it and it won't break my file!
 ```
-{: file='Main.beancount'}
 
 Next you'll want to specify your base currency, unless you're a DAO that wants to do its accounting
 in a stablecoin or crypto coin like ETH or BTC you should pick your the fiat currency you use
 day-to-day and report your taxes in. While I don't live in the US for the sake of this post I'll go
 with US-Dollars:
 
-```
+``` {file="Main.beancount"}
 ; Defines the base currency (remember this is a comment):
 option "operating_currency" "USD"
 ```
-{: file='Main.beancount'}
 
 Now that the bare basics are set up you can start `fava` by opening a terminal and running
 `fava Main.beancount` in the folder your ledger is in:
@@ -175,23 +171,21 @@ represent in the double-entry accounting framework.
 
 Let's add a simple transaction to our ledger denoting a $500 transfer from a "Bank A" to "Bank B":
 
-```
+``` {file="Main.beancount"}
 2022-12-18 *
     Assets:Bank-A                              -500.00 USD
     Assets:Bank-B                               500.00 USD
 ```
-{: file='Main.beancount'}
 
 A transaction in beancount starts with a date in iso format `<year>-<month>-<day>` and a `*`. It's then
 followed by rows of postings, which each posting affecting a specific account. You can also add an
 optional "payee" and "narration" explaining where and what you're doing, they must be in quotes. For example:
 
-```
+``` {file="Main.beancount"}
 2022-12-18 * "JP Morgan" "Rebalancing to my Chase account"
     Assets:Bank-A                              -500.00 USD
     Assets:Bank-B                               500.00 USD
 ```
-{: file='Main.beancount'}
 
 This will help you later understand what a transaction is and why it was done so it's highly
 recommended you add at least narration to your transactions. The payee and narration must always be
@@ -205,7 +199,7 @@ look weird on my end):
 This happens because beancount needs you to define the accounts you're going to use, this
 requirement helps you easily catch typos later. To define an account use the "open" directive, the
 errors should disappear:
-```
+``` {file="Main.beancount"}
 2022-12-18 open Assets:Bank-A
 2022-12-18 open Assets:Bank-B
 
@@ -213,22 +207,20 @@ errors should disappear:
     Assets:Bank-A                              -500.00 USD
     Assets:Bank-B                               500.00 USD
 ```
-{: file='Main.beancount'}
 
 You can call accounts whatever you'd like, colons `:` in the name are similar to the slashes `/` in
 file paths, they denote "parent" accounts, like folders allowing you to group together related
 accounts:
 
-```
+``` {file="Main.beancount"}
 2020-12-18 open Assets:Cash:JPM:Savings
 2020-12-18 open Assets:Cash:JPM:Checking
 2020-12-18 open Assets:Cash:BofA
 2021-03-11 open Assets:Crypto:Tokens
 2021-03-11 open Assets:Crypto:Stables
 ```
-{: file='Main.beancount'}
 
-```ml
+```ml {file="Account Tree"}
 // running `bean-report Main.beancount accounts | treeify`
 -- Assets
    |-- Cash
@@ -240,12 +232,11 @@ accounts:
        |-- Stables
        |-- Tokens
 ```
-{: file='Account Tree'}
 
 Transactions can have more than two postings however, meaning you can express transactions that
 change more than 1 account:
 
-```
+``` {file="Main.beancount"}
 ; Opening (doesn't have to on the same day)
 2022-12-18 open Assets:Cash:Bank-A
 2022-12-18 open Assets:Cash:Physical
@@ -257,7 +248,6 @@ change more than 1 account:
     Assets:Cash:Physical                      500.00 USD
     Expenses:Fees:Bank-A:ATM                    2.20 USD
 ```
-{: file='Main.beancount'}
 
 ### 🪨 Balance
 
@@ -270,7 +260,7 @@ beancount will give you an error.
 However to make your life easier beancount allows you to omit the value of one posting and will
 balance the transaction for you automatically:
 
-```
+``` {file="Main.beancount"}
 ; Opening (doesn't have to on the same day)
 2022-12-18 open Assets:Cash:Bank-A
 2022-12-18 open Assets:Cash:Physical
@@ -282,7 +272,6 @@ balance the transaction for you automatically:
     Assets:Cash:Physical                      500.00 USD
     Expenses:Fees:Bank-A:ATM
 ```
-{: file='Main.beancount'}
 
 You can check the filled in values in fava under "Journal" or by running
 `bean-report Main.beancount print` in your command line (`bean-report` is one of the CLI tools
@@ -308,7 +297,7 @@ in your posession, even if you owe it to someone and liabilities are everything 
 example when you borrow $10,000.00 worth of coins on a lending protocol you'd book both assets and
 liabilities, because you're both getting the tokens you're borrowing but you're creating debt:
 
-```
+``` {file="Main.beancount"}
 ; Opening
 2022-01-01 open Assets:Crypto:Tokens
 2022-01-01 open Liabilities:Crypto
@@ -318,11 +307,10 @@ liabilities, because you're both getting the tokens you're borrowing but you're 
     Assets:Crypto:Tokens                   10,000.00 USD
     Income:Crypto:Interest                -10,000.00 USD
 ```
-{: file='Main.beancount'}
 
 Similarly if you make a purchase from a credit card:
 
-```
+``` {file="Main.beancount"}
 ; Opening
 2022-01-01 open Liabilities:Credit-Cards:Mastercard-6969
 2022-01-01 open Expenses:Living:Groceries
@@ -333,7 +321,6 @@ Similarly if you make a purchase from a credit card:
     Expenses:Living:Groceries                  79.20 USD
 
 ```
-{: file='Main.beancount'}
 
 #### Expenses & Income
 Counterintuitively income accounts have a negative balance, this is because they're a source of
@@ -344,7 +331,7 @@ your money. Similarly expense accounts give you insight into how your money is s
 
 Here are two examples:
 
-```
+``` {file="Main.beancount"}
 ; Opening
 2022-01-01 open Assets:Crypto:Tokens
 2022-01-01 open Assets:Cash:Bank-A
@@ -362,7 +349,6 @@ Here are two examples:
     Assets:Cash:Bank-A                      2,972.23 USD
     Expenses:Fees:Stripe
 ```
-{: file='Main.beancount'}
 
 #### Equity
 Equity accounts are the weirdest account type, they basically represent what you'd have left over if
@@ -370,7 +356,7 @@ you took all your assets and paid off your debts. They're mainly used when you s
 "close a time period". In accounting "closing" a time period basically means reseting the income
 & expense accounts and moving any net profit / loss into equity:
 
-```
+``` {file="Main.beancount"}
 ; Opening
 2022-01-01 open Equity:Opening-Balances
 2022-01-01 open Assets:Cash:Bank-A
@@ -389,7 +375,6 @@ you took all your assets and paid off your debts. They're mainly used when you s
     Assets:Cash:Bank-A                      2,972.23 USD
     Expenses:Fees:Stripe
 ```
-{: file='Main.beancount'}
 
 I'll go into closing a bit later.
 
@@ -404,7 +389,7 @@ Now that we've covered the basics we can get into how to account crypto assets. 
 intuitive approach doesn't work, while beancount accepts any type of currency for postings, not only
 the base currency we've defined if we try to book a simple trade it'll give us an error:
 
-```
+``` {file="Main.beancount"}
 option "operating_currency" "USD"
 
 2022-01-01 open Assets:Cash:Exchange-A
@@ -415,30 +400,27 @@ option "operating_currency" "USD"
     Assets:Crypto:Tokens                        2.00 ETH
 
 ```
-{: file='Main.beancount'}
 
 Specifically beancount is telling us that `Transaction does not balance: (-2200.00 USD, 2.00 ETH)`.
 You see when you book assets in double-entry bookkeeping you book them at cost, like this the
 transaction balances in USD:
 
-```
+``` {file="Main.beancount"}
 2022-01-02 * "Simple Trade"
     Assets:Cash:Exchange-A                 -2,200.00 USD
     Assets:Crypto:Tokens                        2.00 ETH {1,100.00 USD, 2022-01-02}
 ```
-{: file='Main.beancount'}
 
 The price and date are denoted in the curly braces after the asset. This tells beancount that while
 we're getting `ETH` we're just converting $2,200.00 into $2,200.00 worth of ETH so that the
 transaction balances. Similar to the postings auto-balance you can leave out the date and/or the
 price and beancount will automatically fill it in for you (if you're only buying one asset):
 
-```
+``` {file="Main.beancount"}
 2022-01-02 * "Simple Trade"
     Assets:Cash:Exchange-A                 -2,200.00 USD
     Assets:Crypto:Tokens                        2.00 ETH {}
 ```
-{: file='Main.beancount'}
 
 Booking an asset or "commodity" as beancount likes to call it, like this creates a "lot". A lot is
 a single acquisition / coin in your inventory. As you do multiple purchases and sales you will
@@ -446,7 +428,7 @@ accumulate different lots each with their own cost and date.
 
 In beancount lots also have an optional label which I use for NFTs:
 
-```
+``` {file="Main.beancount"}
 2022-01-01 open Assets:Cash:Exchange-A
 2022-01-01 open Assets:Crypto:NFTs
 
@@ -458,13 +440,12 @@ In beancount lots also have an optional label which I use for NFTs:
     Assets:Crypto:NFTs                          1 GOBBLER {2,000.00 USD, "id:404"}
     Assets:Crypto:NFTs                          1 GOBBLER {2,000.00 USD, "id:405"}
 ```
-{: file='Main.beancount'}
 
 The label has to be part of lot data in the curly braces, separated by a comma and in quotes. What's
 in quotes is entirely up to you, I just like to use the `id:<token ID>` convention. While it's very
 well suited for crypto you can also use beancount's lot system for other assets:
 
-```
+``` {file="Main.beancount"}
 2022-01-01 open Assets:Cash:Bank-A
 
 2022-04-20 open Assets:Real-Estate
@@ -474,19 +455,17 @@ well suited for crypto you can also use beancount's lot system for other assets:
     Liabilities:Mortgages:Home           -450,000.00 USD
     Assets:Real-Estate                          1 PROPERTY {500,000.00 USD, "42th Avenue 69th Street, 10019 NY"}
 ```
-{: file='Main.beancount'}
 
 If you want to see your full inventory you can go to fava under the `Holdings` tab. I don't like
 that overview too much however so I made this custom query you can run under fava's `Query` tab or
 using beancount's `bean-query` tool:
 
-```sql
+```sql {file="Get non-USD Lots Query"}
 SELECT account, cost_date, sum(units(position)) as units, sum(cost(position)) as cost_total, cost_label as label
 WHERE currency != 'USD'
 GROUP BY currency, account, cost_date, cost_label
 ORDER BY account, currency, cost_date
 ```
-{: file='Get non-USD Lots Query'}
 
 ### Booking Methods
 (source)[^1]
@@ -496,7 +475,7 @@ them. The main problem or rather question here is in what order to you use your 
 
 Consider the inventory resulting from the following purchases:
 
-```
+``` {file="Main.beancount"}
 2022-01-01 open Assets:Cash:Exchange-A
 2022-01-01 open Assets:Crypto:Tokens
 2022-01-01 open Assets:Crypto:NFTs
@@ -513,7 +492,6 @@ Consider the inventory resulting from the following purchases:
   Assets:Cash:Exchange-A  -1200.00 USD
   Assets:Crypto:Tokens         0.8 ETH {1500.0 USD, 2022-06-02}
 ```
-{: file='Main.beancount'}
 
 |Account|Date|Units|Cost Total|Label|
 |-------|----|-----|----------|-----|
@@ -531,7 +509,7 @@ The "First In First Out" booking method, dictates that the oldest lots are to be
 one of the most common booking methods. This method is applicable in both the US and Germany and is
 supported by beancount of the box:
 
-```
+``` {file="Main.beancount"}
 2022-01-01 open Assets:Cash:Exchange-A
 2022-01-01 open Assets:Crypto:Tokens "FIFO"
 2022-01-01 open Assets:Crypto:NFTs
@@ -555,7 +533,6 @@ supported by beancount of the box:
     Assets:Cash:Exchange-A                  1,717.80 USD
     Income:Crypto:Gains-PnL
 ```
-{: file='Main.beancount'}
 
 The booking method is defined next to the account when it's created. When you dispose of some assets
 the curly braces select which lot you're selling. This allows you to pick specific lots / coins
@@ -563,7 +540,7 @@ based on the date, cost or label. If you have a booking method configured you ca
 selector empty and beancount will automatically pick the right one for you and fill out the details:
 
 
-```
+``` {file="Beancount"}
 > bean-report Main.beancount print
 
 2022-01-01 open Assets:Cash:Exchange-A
@@ -589,7 +566,6 @@ selector empty and beancount will automatically pick the right one for you and f
   Assets:Cash:Exchange-A   1717.80 USD
   Income:Crypto:Gains-PnL  -617.80 USD
 ```
-{: file='Beancount'}
 
 Your inventory is then also adjusted automatically:
 
@@ -603,17 +579,16 @@ Your inventory is then also adjusted automatically:
 Similar to FIFO the LIFO rule dictates that the last lot i.e. the newest must be used first. This
 rule is also available in beancount and can be specified just like the FIFO rule:
 
-```
+``` {file="Main.beancount"}
 2022-01-01 open Assets:Crypto:Tokens "LIFO"
 ```
-{: file='Main.beancount'}
 
 #### Average Cost Booking
 Unlike FIFO and LIFO, average cost booking requires you to essentially merge all lots into one at
 their average price. This method is used in the UK and Canada. This method is not yet supported
 by beancount out-of-the-box and requires manual lot recreation or writing a custom plugin:
 
-```
+``` {file="Main.beancount"}
 2022-01-01 open Assets:Cash:Exchange-A
 2022-01-01 open Assets:Crypto:Tokens
 2022-01-01 open Assets:Crypto:NFTs
@@ -639,7 +614,6 @@ by beancount out-of-the-box and requires manual lot recreation or writing a cust
     Assets:Cash:Exchange-A                  1,717.80 USD
     Income:Crypto:Gains-PnL
 ```
-{: file='Main.beancount'}
 
 #### Specific ID & HIFO (Highest In First Out)
 If you're in the US and you document your purchases very well (which is something that beancount will
@@ -652,7 +626,7 @@ realized losses, allowing you to minimize your tax burden when you sell.
 Selecting custom lots is supported by beancount but methods like HIFO are not supported
 out-of-the-box and would either have to be done manually or via a custom plugin:
 
-```
+``` {file="Main.beancount"}
 2022-01-01 open Assets:Cash:Exchange-A
 2022-01-01 open Assets:Crypto:Tokens
 2022-01-01 open Assets:Crypto:NFTs
@@ -676,7 +650,6 @@ out-of-the-box and would either have to be done manually or via a custom plugin:
     Assets:Cash:Exchange-A                  1,717.80 USD
     Income:Crypto:Gains-PnL
 ```
-{: file='Main.beancount'}
 
 If you're manually selecting lots you have to make sure that your selection in the curly brackets
 `{` `}` is not ambiguous
@@ -700,7 +673,7 @@ For gains related to crypto or other trading activity I create what I like to ca
 they're accounts where book all gains and losses of a certain type so that I can immediately see my
 net gain and don't have to check whether or not a given trade realized a loss or gain:
 
-```
+``` {file="Main.beancount"}
 2022-01-01 open Assets:Cash:Exchange-A
 2022-01-01 open Assets:Crypto:Tokens "FIFO"
 2022-01-01 open Assets:Crypto:NFTs
@@ -727,17 +700,15 @@ net gain and don't have to check whether or not a given trade realized a loss or
     Assets:Crypto:Tokens                      322.113821 DAI {1.00 USD}
     Income:Crypto:Gains-PnL
 ```
-{: file='Main.beancount'}
 
 This allows me to  easily isolate and track my profit (or losses):
 
 
-```
+``` {file="(cmd output of) bean-report Main.beancount journal -a Income:Crypto:Gains-PnL -b -x"}
 2022-01-01 open  Income:Crypto:Gains-PnL
 2022-03-01 *     ArtGobblers | Sale          1900.00 USD   1900.00 USD
 2022-11-13 *     Uniswap | Get some DAI      -111.70 USD   1788.30 USD
 ```
-{: file='(cmd output of) bean-report Main.beancount journal -a Income:Crypto:Gains-PnL -b -x'}
 
 The above overview can also be seen in fava by clicking on "Go to account" and selecting your PnL
 account.
@@ -766,7 +737,7 @@ if you account them directly by puting them to an expense account, you're moving
 that deduction. To make it simpler let's just look at a simple example with an exchange that charges
 an unrealistic 25% fee:
 
-```
+``` {file="Main.beancount (direct fee inclusion)"}
 2021-01-01 open Assets:Cash:Exchange-A
 2021-01-01 open Expenses:Fees:Exchange-A
 2021-01-01 open Assets:Crypto:Tokens                             "FIFO"
@@ -783,11 +754,10 @@ an unrealistic 25% fee:
   Assets:Cash:Exchange-A   450.00 USD
   Income:Crypto:Gains-PnL   50.00 USD
 ```
-{: file='Main.beancount (direct fee inclusion)'}
 
 Versus Cost inclusion:
 
-```
+``` {file="Main.beancount (cost inclusion)"}
 2021-06-13 * "ETH DCA"
   Assets:Cash:Exchange-A  -2500.00 USD
   Assets:Crypto:Tokens        2.00 ETH {1250 USD, 2021-06-13}
@@ -797,7 +767,6 @@ Versus Cost inclusion:
   Assets:Cash:Exchange-A   450.00 USD
   Income:Crypto:Gains-PnL  175.00 USD
 ```
-{: file='Main.beancount (cost inclusion)'}
 
 You see in the direct inclusion scenario the full expenses is booked in the first year (2021)
 although that loss hasn't necessarily had a material impact yet. In the second scenario 1/4 of the
@@ -815,7 +784,7 @@ Whether it's freelance work or interest, income denominated in crypto is relativ
 similar to a trade book the crypto to your assets at the current market price and the relevant
 income account as source of the funds:
 
-```
+``` {file="Main.beancount"}
 2021-01-01 open Assets:Crypto:Tokens "FIFO"
 2021-01-01 open Income:Crypto:Gains-PnL
 2021-01-01 open Income:Crypto:Interest
@@ -831,8 +800,8 @@ income account as source of the funds:
     Income:Crypto:Interest
     Assets:Crypto:Tokens                       34.110 DAI {0.996 USD}
 ```
-{: file='Main.beancount'}
 
+> [!CAUTION]
 > **Be Aware Of Income Separation**
 >
 > Depending on your tax laws you may **not be able** to deduct losses from crypto against income
@@ -844,7 +813,6 @@ income account as source of the funds:
 >
 > If you get paid in crypto it's vital you inform yourself to what extent there's a separation so
 > that you can sell and set aside received crypto if necessary.
-{: .prompt-danger}
 
 ### Liquidity Tokens
 LP Tokens are the fungible or non-fungible (NFT) tokens you get when providing liquidity to DEXs
@@ -865,7 +833,7 @@ But looking at how they work we can at least try to account the intuitively:
 Based on these circumstances I think it's fair to say that when you provide liquidity you're
 disposing i.e. practically selling your tokens for the LP asset:
 
-```
+``` {file="Main.beancount"}
 2021-01-01 open Assets:Crypto:Tokens "FIFO"
 2021-01-01 open Income:Crypto:Gains-PnL
 2021-01-01 open Income:Crypto:Interest
@@ -889,25 +857,24 @@ disposing i.e. practically selling your tokens for the LP asset:
 2022-11-01 * "Sushiswap" "Provide ETH / DAI liquidity"
     Assets:Crypto:Tokens                   -3,000.00 DAI {}
     Assets:Crypto:Tokens                       -1.90384929272910 ETH {}
-    Assets:Crypto:LP                          629.37 SUSHI-LP {% raw %}{{5979.52 USD, "DAI-ETH"}}{% endraw %}
+    Assets:Crypto:LP                          629.37 SUSHI-LP {{5979.52 USD, "DAI-ETH"}}
     Income:Crypto:Gains-PnL
 ```
-{: file='Main.beancount'}
 
+> [!TIP]
 > You can indicate the total cost of the lot rather than the cost / unit by using double curly
 > braces:
 >
 > - `2.0 ETH {1,200.00 USD}`: Book 2 ETH at a cost of 1,200.00 USD each
-> - `3.0 ETH {% raw %}{{3,300.00 USD}}{% endraw %}`: Book 3 ETH at a total cost of 3,300.00 USD or
+> - `3.0 ETH {{3,300.00 USD}}`: Book 3 ETH at a total cost of 3,300.00 USD or
 >   1,100.00 USD each
-{: .prompt-tip}
 
 When you withdraw your underlying from your LP position you can then book the disposal of the LP
 asset although I'd put that into a separate LP account. Accounting this can be a bit tricky if you
 consider that to withdraw from your LP you're also spending gas and therefore desposing of ETH,
 booking a potentially separate loss / gain:
 
-```
+``` {file="Main.beancount"}
 2022-12-04 price ETH 1,242.161 USD
 
 2022-12-04 open Assets:Temp ; holds fee value
@@ -924,7 +891,6 @@ booking a potentially separate loss / gain:
     Assets:Crypto:Tokens                        2.7375 ETH {1,242.161 USD}
     Income:Crypto:LP
 ```
-{: file='Main.beancount'}
 
 Note that I split the single transaction (LP withdrawal) over two entries so that I can leverage
 beancount's auto-balance feature to calculate the P/L on the ETH and the LP tokens, furthermore for
@@ -933,12 +899,12 @@ the sake of simplicity I'm not following my own rule of including the fee in the
 ### 📉 Margin & Shorting
 
 
+> [!NOTE]
 > Before proceeding with this section where I show you how I'd account margin & shorting
 > related transactions I'd recommend you pause here, and as an exercise try to record your own or
 > example transactions in beancount or on paper (opening a short, closing, liquidation). Break it down
 > step by step, what am I putting into this transaction, what am I getting out? What cost basis is
 > associated? Do my transactions balance and have I forgotten to book income / expenses?
-{: .prompt-info}
 
 Here I'll talk mainly about margin, leverage and shorting in the sense where you're actually
 borrowing assets to some degree. If you're leveraged derivatives such as Perps or Inverse tokens
@@ -954,13 +920,12 @@ point where the funds are called back, typically in a process called "liquidatio
 Thinking of the basics borrowing has two sides: you get something (book to assets) and you create an
 obligation to pay something back (book to liabilities):
 
-```
+``` {file="Main.beancount"}
 2023-01-01 * "Exchange-A" "Borrow 1,000 USD to margin trade"
   Liabilities:Margin:Exchange-A     -1,000.00 USD
   Assets:Cash:Exchange-A             1,000.00 USD
 
 ```
-{: file='Main.beancount'}
 
 Now if you trade with those borrowed assets you can book them as normal, buying and selling
 different cryptos, tracking the cost basis etc.
@@ -971,14 +936,13 @@ Similar to the borrow transaction you simply book the same accounts but in rever
 a positive amount to your liabilities and deducting from your asset accounts. To account for
 interest you simply book an "interest expense" account:
 
-```
+``` {file="Main.beancount"}
 2023-01-01 * "Exchange-A" "Borrow 1,000 USD to margin trade"
   Assets:Cash:Exchange-A                -1,003.00 USD
   Liabilities:Margin:Exchange-A          1,000.00 USD
   Expenses:Interest:Margin:Exchange-A        3.00 USD
 
 ```
-{: file='Main.beancount'}
 
 #### Borrowing Non-Base Currency Assets
 
@@ -992,7 +956,7 @@ achieved by also tracking the "cost basis" of your debt this is nearly identical
 do for assets although a bit more counterintuitive. The "cost basis" is not the value you spent to
 acquire the debt but instead the value of the debt when it was created:
 
-```
+``` {file="Main.beancount"}
 2022-06-01 open Liabilities:Crypto:Exchange-A "FIFO"
 2022-06-01 open Assets:Crypto:Exchange-A "FIFO"
 2022-06-01 open Expenses:Crypto:Trading-Fees:Exchange-A
@@ -1007,7 +971,6 @@ acquire the debt but instead the value of the debt when it was created:
   Expenses:Crypto:Trading-Fees:Exchange-A         13.00 USD
 
 ```
-{: file='Main.beancount'}
 
 Note that liability accounts that track non-base currency assets also need a booking rule as you may
 be borrowing in several batches over time at different prices and need to know how to account the
@@ -1017,7 +980,7 @@ value change of your debt.
 
 Closing the LUNA short from above you'd book at 80 USD a transactions as follows:
 
-```
+``` {file="Main.beancount"}
 2022-07-01 * "Exchange-A" "Buy Back LUNA"
   Assets:Cash:Exchange-A                     -80,087.00 USD
   Assets:Crypto:Exchange-A                     1,001.00 LUNA {80.00 USD}
@@ -1029,7 +992,6 @@ Closing the LUNA short from above you'd book at 80 USD a transactions as follows
   Income:Crypto:Debt-PnL              -20,000.00 USD
   Expenses:Interest:Margin:Exchange-A      80.00 USD // Value of 1 LUNA of interest just bought added to expenses
 ```
-{: file='Main.beancount'}
 
 #### Liquidation
 
@@ -1037,7 +999,7 @@ Liquidation is nearly identical to repayment except you may have to pay a liquid
 of the value of the now increased debt, realizing both a loss because of the appreciation of your
 liability and expense in the form of the liquidation penalty:
 
-```
+``` {file="Main.beancount"}
 ; Alternative Universe where LUNA went to 200 USD
 
 2022-07-01 * "Exchange-A" "Liquidation at 200 USD / LUNA + 5% penatly and 4 LUNA interest"
@@ -1049,7 +1011,6 @@ liability and expense in the form of the liquidation penalty:
   Expenses:Liquidation:Exchange-A      10,000.00 USD
 
 ```
-{: file='Main.beancount'}
 
 ## Basic Tax Optimization
 
@@ -1069,11 +1030,11 @@ _realized_ gains are taxed. What this means is that if you buy a coin and it e.g
 time turning your $ 10,000 investment into $ 10M  that $ 9.99M won't actually be taxable until you
 sell those coins for another or fiat.
 
+> [!WARNING]
 > Don't try to avoid paying taxes by selling your coins for other coins, or spending the tokens
 > directly on goods or services via e.g. a crypto card because most jurisidictions count any
 > disposal as a realization of your gains. Meaning if you pay e.g. for a watch that costs 15k with
 > coins you purchased at a value of 1.5k you'll owe the government taxes on the 13.5k realized gain.
-{: .prompt-warning}
 
 So great, you have coins that have gone up in value but you can't / don't want to sell them to avoid
 taxes, what's the point of having those juicy gains if you can't spend them, right? Well that's
@@ -1138,12 +1099,12 @@ keep it by selling and then re-buying it at a similar price, as this will realiz
 your cost basis because you bought back in at a lower price. Done right this can move losses into
 your short-term gains and move the future gain to your long-term side.
 
+> [!WARNING]
 > Some jurisidictions have rules that prevent you from legally accounting losses if you replaces the asset
 > i.e. buy back-in shortly after you sold it so it is highly advised you do some research before
 > doing this. The US for example has a rule that prevents this called the "wash sale" rule that
 > prevents you from accounting losses for securities such as stocks and bonds that you buy back in
 > less than 30 days.
-{: .prompt-warning}
 
 
 ### Trading LLC

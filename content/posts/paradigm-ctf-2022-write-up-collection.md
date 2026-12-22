@@ -1,9 +1,7 @@
 ---
 title: "Paradigm CTF 2022: Write-Up Collection"
-date: 2022-08-22 12:36
-categories: [ctf-writeups]
-tags: [solidity, EVM, security, smart contracts]
-
+date: 2022-08-22T12:36:00
+lastmod: 2024-01-18
 ---
 
 
@@ -18,9 +16,9 @@ Shout out to my team the [notfellows](https://x.com/notfellows)! 😄
 For the 13 EVM related challenges (not counting 0xMonaco, underhanded 2022) the goal was to get the `Setup` contract's `isSolved` method to return `true`  so that the flag could be retrieved from the server. The contracts were deployed to a private chain which was forked off of mainnet. This is an important detail as not all contracts were provided by the CTF, some were just the mainnet contracts which you then had to look at on etherscan.
 
 ### Intro - Write-up Locations
-This post contains technical write-ups of the [Hint Finance]({% post_url 2022-08-22-paradigm-ctf-2022-write-up-collection %}#hint-finance-) and [Just In Time]({% post_url 2022-08-22-paradigm-ctf-2022-write-up-collection %}#just-in-time-jit-) challenges.
+This post contains technical write-ups of the [Hint Finance](/posts/paradigm-ctf-2022-write-up-collection/#hint-finance-) and [Just In Time](/posts/paradigm-ctf-2022-write-up-collection/#just-in-time-jit-) challenges.
 
-Check out the [Glossary]({% post_url 2022-08-22-paradigm-ctf-2022-write-up-collection %}#glossary) for links to write-ups of other challenges.
+Check out the [Glossary](/posts/paradigm-ctf-2022-write-up-collection/#glossary) for links to write-ups of other challenges.
 
 
 ## Hint Finance 🚩
@@ -47,11 +45,11 @@ Initially I looked at the flashloan method trying to find a way to deposit/withd
 ### Hint Finance - ERC777 Does It Again 😬
 After my initial look I remembered that the contracts are forked off mainnet and decided to check their code. There I discovered that 2 of the 3 target tokens were ERC777 tokens.
 
+> [!TIP]
 > ERC777 tokens are token contracts which are backwards compatible with ERC20 but implement added functionality based on the [ERC777 standard](https://eips.ethereum.org/EIPS/eip-777). Most importantly the standard specifies that a token's `transfer` / `transferFrom` methods must function as follows (excluding allowance logic):
 > 1. Call the sender's pre-transfer hook if one is registered
 > 2. Change balance of sender, reciepient
 > 3. Call the sender's post-transfer hook if one is registered
-{: .prompt-tip}
 
 Upon discovering that the 2 tokens were ERC777 tokens I went to check the obvious vulnerability that came to mind, thinking "surely it couldn't be this straight forward". I looked at the `withdraw` and `deposit` methods and checked whether I could leverage the pre-/post-transfer hooks to somehow exploit the vault:
 
@@ -229,6 +227,7 @@ But after an estimated ~16h of struggle my perceverance paid off and I managed t
 
 In the Just-In-Time challenge (referred to as JIT for the remainder) the condition for receiving the flag, was draining the provided `JIT` contract of ETH. The `JIT` contract performs some logic around a provided input `program`, compiling it to EVM bytecode, subsequently deploying it and then delegate calling it.
 
+> [!TIP]
 > **`DELEGATECALL`**
 >
 > Unlike a normal call, when a contract delegate calls to another it gives it complete control allowing it to modify storage, emit events, call other contracts, transfer ETH and even self destruct on its behalf.
@@ -237,7 +236,6 @@ In the Just-In-Time challenge (referred to as JIT for the remainder) the conditi
 >
 > For more details refer to [evm.codes](https://www.evm.codes/#f4) or the
 > [Ethereum Yellow Paper](https://ethereum.github.io/yellowpaper/paper.pdf)
-{: .prompt-tip}
 
 ### JIT - Compiler Structure 🧱
 If we're going to give this JIT compiler a program that'll compile to malicious code we'll have to first understand it. Skimming over the contract and reading the comments we can identify 6 modules / steps:
@@ -358,9 +356,9 @@ write-ups. Challenges are sorted by total solves. Credit to [0xfoobar's thread](
 - ❌ Fun Reversing Challenge
 - ❌ [Stealing Sats](https://hackmd.io/@theori/r1gnaGNks#Stealing-Sats)
 - ❌ [Electric Sheep](https://ventral.digital/posts/2022/8/22/paradigm-ctf-2022-electric-sheep)
-- ✅ [Just-in-Time]({% post_url 2022-08-22-paradigm-ctf-2022-write-up-collection %}#just-in-time-jit-)
+- ✅ [Just-in-Time](/posts/paradigm-ctf-2022-write-up-collection/#just-in-time-jit-)
 - ❌ Trapdoooor
-- ✅ [Hint Finance]({% post_url 2022-08-22-paradigm-ctf-2022-write-up-collection %}#hint-finance-) 🏅 (I got first blood)
+- ✅ [Hint Finance](/posts/paradigm-ctf-2022-write-up-collection/#hint-finance-) 🏅 (I got first blood)
 - ❌ [Trapdooor](https://x.com/elyx0/status/1561532604519747584)
 - ❌ Lockbox 2 ([Stage 4 & 5](https://x.com/brockjelmore/status/1561526932860153856))
 - ✅ [Vanity](https://x.com/danielvf/status/1561508004423471104)

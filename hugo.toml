@@ -1,0 +1,44 @@
+baseURL = 'https://philogy.github.io/'
+locale = 'en'
+title = "Philippe Dumonet"
+timeZone = 'Europe/Lisbon'
+disableKinds = ['section', 'taxonomy', 'term']
+enableRobotsTXT = false
+enableGitInfo = true
+
+[frontmatter]
+lastmod = ['lastmod', ':git', 'date']
+
+[params]
+author = 'Philippe Dumonet'
+alias = 'Philogy'
+email = 'philippe@dumo.net'
+description = 'Philippe Dumonet on formal verification, compilers and smart contracts'
+github = 'Philogy'
+x = 'real_philogy'
+
+[outputs]
+home = ['html', 'rss']
+page = ['html']
+
+[outputFormats.rss]
+baseName = 'feed'
+
+[services.rss]
+limit = -1
+
+[markup.goldmark.renderer]
+unsafe = true
+
+[markup.goldmark.extensions.passthrough]
+enable = true
+
+[markup.goldmark.extensions.passthrough.delimiters]
+block = [['$$', '$$']]
+inline = [['$', '$']]
+
+[markup.highlight]
+noClasses = false
+
+[imaging.webp]
+quality = 75

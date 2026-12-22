@@ -1,8 +1,7 @@
 ---
 title: "Curta CTF ZSafe Write-up"
-date: 2024-01-18 10:07
-categories: [ctf-writeups]
-tags: [solidity, EVM, smart contracts, security]
+date: 2024-01-18T10:07:00
+lastmod: 2024-01-21
 math: true
 ---
 
@@ -106,7 +105,7 @@ bytecode, instead it retrieves/builds its final bytecode in the constructor by u
 information. By combining this with `SELFDESTRUCT` we can wipe the code and then redeploy different
 code _to the same address_:
 
-```solidity
+```solidity {file="ReinitFactory.sol"}
 contract ReinitFactory is IReinitFactory {
     bool private _copy;
     address private _target;
@@ -128,9 +127,8 @@ contract ReinitFactory is IReinitFactory {
     }
 }
 ```
-{: file="ReinitFactory.sol"}
 
-```solidity
+```solidity {file="FakeUpgrade.sol"}
 contract FakeUpgrade {
     error SetFailed();
 
@@ -155,7 +153,6 @@ contract FakeUpgrade {
     }
 }
 ```
-{: file="FakeUpgrade.sol"}
 
 So we can now use these contracts to deploy a contract that initially has a matching codehash to one
 on the whitelist. Note that for the branch where we insert our actual bytecode I only deploy
@@ -176,7 +173,7 @@ implementation but make an "initializing call" if:
 
 (code slightly simplified from actual CTF)
 
-```solidity
+```solidity {file="SafeUpgradeable.sol"}
 function upgradeToAndCall(address newImplementation, bytes memory data) public payable virtual onlyProxy {
     _authorizeUpgrade(newImplementation);
     ERC1967Utils.upgradeToAndCall(newImplementation, data);
@@ -186,7 +183,6 @@ function _authorizeUpgrade(address newImplementation) internal {
     require(whitelist[newImplementation.codehash], "wtf no whitelisted no hacc pls");
 }
 ```
-{: file="SafeUpgradeable.sol"}
 
 The first is easy to do, to be allowed to DELEGATECALL into an arbitrary contract we can simply
 whitelist it by calling the `initialize` method. For the second let's look at the `_checkProxy`
@@ -270,11 +266,11 @@ $$s = k^{-1} \cdot (z - r \cdot d_A)$$
 
 $$ d_A = (s \cdot k - z) \cdot r^{-1}$$
 
+> [!NOTE]
 > The reason you can't normally reverse an ECDSA signature to retrieve the original private key is because
 > the underlying $k$ parameter is not meant to be known. If you have a cryptographic library that
 > somehow leaks or reuses $k$ it allows you to extract the private keys that created signatures
 > using it. In our situation since we control the process, we can choose and therefore know $k$.
-{: .prompt-info}
 
 For our second signature, we can simply pick a random $k$ and `p2()` (denoted as $p_{2,2}$), hash
 $p_{2,2}$ to get $s_2$, compute $r$ from $k$ and get the private key using the above derivation.

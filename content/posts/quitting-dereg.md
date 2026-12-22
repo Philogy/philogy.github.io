@@ -1,10 +1,8 @@
 ---
 title: "Quitting DeReg And What's Next"
-date: 2023-11-24 17:58
-categories: []
-tags: [personal]
+date: 2023-11-24T17:58:00
+lastmod: 2023-12-07
 math: true
-
 ---
 
 ## Introduction

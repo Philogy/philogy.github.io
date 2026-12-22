@@ -1,0 +1,12 @@
+{{- if .Page.Params.math }}
+  {{- with try (transform.ToMath .Inner (dict "displayMode" (eq .Type "block"))) }}
+    {{- with .Err }}
+      {{- errorf "failed to render math in %s: %s" $.Position . }}
+    {{- else }}
+      {{- .Value }}
+    {{- end }}
+  {{- end }}
+{{- else }}
+  {{- $delim := cond (eq .Type "block") "$$" "$" }}
+  {{- printf "%s%s%s" $delim .Inner $delim }}
+{{- end -}}

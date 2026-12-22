@@ -1,10 +1,8 @@
 ---
 title: "Constant Gas Function Dispatchers in the EVM"
-date: 2022-03-16 18:55
-categories: [smart-contract-development]
-tags: [solidity, EVM, smart contracts, development]
+date: 2022-03-16T18:55:00
+lastmod: 2023-07-26
 math: true
-
 ---
 
 ![Switchboard operator](/assets/images/23-01-better-switches/switchboard-operator.jpg)
@@ -41,7 +39,7 @@ the same name but different sets of parameters like the `safeTransferFrom` metho
 tokens. One thing to watch out for is selector collisions, these can occur because the selector
 is only the first 4 bytes of the actual hash, they are quite rare however, occurring mainly in CTFs.
 You can see an example of vulnerability arising from a selector collision in my write-up of the
-[Paradigm CTF 2022 "Hint Finance" challenge]({% post_url 2022-08-22-paradigm-ctf-2022-write-up-collection %}#hint-finance-).
+[Paradigm CTF 2022 "Hint Finance" challenge](/posts/paradigm-ctf-2022-write-up-collection/#hint-finance-).
 
 #### Selector Example
 
@@ -75,11 +73,11 @@ The precise specification of how selectors are defined and computed can be found
 how arguments are encoded and some more precise details when it comes to actually
 computing the selector for different types.
 
+> [!TIP]
 > If you've installed the [foundry](https://book.getfoundry.sh/) smart contract development
 > framework using `foundryup` you should have the `cast` tool installed which lets you easily get
 > the selector of any method by running [`cast sig <your function>`](https://book.getfoundry.sh/reference/cast/cast-sig) e.g. `cast sig "withdraw(uint)"`
 > results in `0x2e1a7d4d`
-{: .prompt-tip}
 
 Having a common standard for selectors is extremely useful as it lets different contracts easily
 interact with each other without having to look up and implement some custom data and function
@@ -127,9 +125,9 @@ tests but I won't be using most of them for this post outside of tables which I'
 start using them. You can check out the extra features with the above link to Huff's "Huff by example"
 section.
 
+> [!NOTE]
 > Because Huff is so essentially mnemonic opcodes with bells and whistles I'll also be using it to
 > illustrate theoretical compiler output in a more human-readable way. 
-{: .prompt-info}
 
 
 ## Common Function Dispatchers
@@ -148,7 +146,7 @@ Vyper and even presented in Huff's tutorial. While the precise structure and opc
 the languages differ, an efficient Huff implementation and very similar to actual output from the
 Solidity compiler could look something like this:
 
-```
+``` {file="If-Else-Dispatcher.huff"}
 /*loads bytes 0-31 of calldata and shifts right by 28 bytes to get the 4-byte selector
 (28 bytes = 28 * 8 bits = 0xe0 in hexadecimal)*/
 // In Huff it's a common convention to denote the state of the stack in a comment on every line
@@ -175,7 +173,6 @@ dup1 0x11223344 eq function2_dest jumpi
 // if no match just revert
 0x0 0x0 revert
 ```
-{: file="If-Else-Dispatcher.huff"}
 
 Shown as a diagram the control flow progresses step by step through every else-if "block" until
 a matching selector is identified or the end of the switch is reached, in which case it results in
@@ -238,7 +235,7 @@ booleans, selectors or jump labels. To the EVM opcodes, all values on the stack 
 that can be added, subtracted and compared, against each other. To create our selector binary
 search tree we first need to interpret the 4-byte selectors as integers and sort them:
 
-```
+``` {file="METH-WETH Selectors"}
 0x06fdde03 // name()
 0x095ea7b3 // approve(address,uint256)
 0x18160ddd // totalSupply()
@@ -261,12 +258,11 @@ search tree we first need to interpret the 4-byte selectors as integers and sort
 0xd505accf // permit(address, address, uint256, uint256, uint8, bytes32, bytes32)
 0xdd62ed3e // allowance(address, address)
 ```
-{: file='METH-WETH Selectors'}
 
 You then continuously split the list of selectors in halves, saving the midpoints as you go along,
 so that you can construct the tree:
 
-```
+``` {file="METH-WETH Selector Splits"}
       0x06fdde03 // name()
       0x095ea7b3 // approve(address,uint256)
     <---- Split 1_1_1 0x10000000
@@ -297,11 +293,11 @@ so that you can construct the tree:
       0xd505accf // permit(address, address, uint256, uint256, uint8, bytes32, bytes32)
       0xdd62ed3e // allowance(address, address)
 ```
-{: file='METH-WETH Selector Splits'}
 
 The code then compares the selector to the mid value to see if it should jump left or right at every
 point:
 
+> [!TIP]
 > **Smol Optimization Tip**
 >
 > Depending on the context within the code you can save gas by replacing `0x00` (which compiles to
@@ -317,10 +313,9 @@ point:
 >
 > Note that this is no longer necessary on chains with the Shanghai upgrade as you can just use the
 > `PUSH0` opcode which will always cost 2 gas and push 0 onto the stack regardless of context.
-{: .prompt-tip}
 
 
-```
+``` {file="Binary Tree Switch.huff"}
 // -- Get 4 byte selector
 pc calldataload 0xe0 shr     // [selector]
 
@@ -416,7 +411,6 @@ split_dest_1_2:
       dup1 0xdd62ed3e eq allowance_dest jumpi
       returndatasize returndatasize revert
 ```
-{: file="Binary Tree Switch.huff"}
 
 Unlike the diagram, you'll notice that I didn't create split branches all the way down, but instead
 put small linear switches at the end once only 2-3 functions were left in the split. This is because
@@ -485,7 +479,7 @@ So we can confidently say that no ABI compliant selector switch, that reverts up
 selectors can cost less than 30 gas. In fact, exactly 30 gas is possible when your contract has exactly
 1 selector: 
 
-```
+``` {file="single-function-switch.huff"}
 // Load selector
 pc calldataload 0xe0 shr
 
@@ -500,7 +494,6 @@ no_match_error:
   returndatasize returndatasize revert // pushes 2 zeros and then reverts
 
 ```
-{: file="single-function-switch.huff"}
 
 
 ### Constant-lookup Data Structures
@@ -534,7 +527,7 @@ results in a unique index (mod n). While it may require some longer searching fo
 search time can be reduced by increasing the accepted output range for indices. Code for such an
 index extractor would look something like this:
 
-```
+``` {file="Hash Selector Indexer.huff"}
 // Gets selector.
 pc calldataload 0xe0 shr  // [selector]
 
@@ -547,7 +540,6 @@ msize returndatasize sha3 // [hash, selector]
 [MASK] and                // [index, selector]
 
 ```
-{:file='Hash Selector Indexer.huff'}
 
 While this approach is quite general-purpose it's not very efficient. With the required
 memory and `SHA3` opcode use it brings the base cost of this approach to 93 gas, not including the code
@@ -600,7 +592,7 @@ so wide and the table in our contract can therefore be smaller. Extracting the i
 would require the operator `(selector >> MAGIC_SHIFT) & MAGIC_MASK` which for the above example
 would be `(selector >> 22) & 0xc7`. In Huff:
 
-```
+``` {file="Index Extractor.huff"}
 // Gets selector.
 pc calldataload 0xe0 shr // [selector]
 
@@ -609,7 +601,6 @@ dup1                     // [selector; selector]
 0x16 shr 0xc7 and        // [index ∈ (0x00,0xff); selector ]
 
 ```
-{:file='Index Extractor.huff'}
 
 #### Bit Splicing
 While there will always be a set of bit indices that are unique across all selectors they may not
@@ -639,7 +630,7 @@ Lower bits masked  : 0 0 0 0 0 0 0 0 0 0 0 A B C D E 0 F
 With just 3 operations (shift, or, and) we reduced the range of the resulting index while
 keeping the unique bits, in Huff this would look like this (0xb is 11 in hexadecimal):
 
-```
+``` {file="Simple Bit Splicer in Huff"}
 // Gets selector.
 pc calldataload 0xe0 shr // [selector]
 dup1 0x6 shr 0x3c005 and // [wide_index, selector]
@@ -647,7 +638,6 @@ dup1 0x6 shr 0x3c005 and // [wide_index, selector]
 dup1 0xb shr             // [shifted_top_bits, wide_index, selector]
 or 0x7f and              // [narrow_index, selector]
 ```
-{:file='Simple Bit Splicer in Huff'}
 
 This is quite efficient as it doesn't use a lot of opcodes and they're all base-2 operations
 (bit-wise OR, bit-shift, bit-wise AND) which cost 3 gas vs. other arithmetic operations like `mod`,
@@ -666,7 +656,7 @@ that it only supports indices that are in the range 0-15 which will be an issue 
 more than 16 functions that need to be jumped to. Assuming you're able to find a group of 4-bits
 that is unique across all selectors the switch would look as follows:
 
-```
+``` {file="16 Selector Switch.huff"}
 // Gets selector.
 pc calldataload 0xe0 shr // [selector]
 [JUMP_TABLE]             // [table]
@@ -683,7 +673,6 @@ FUNCTION_LOGIC()
 error_dest:
   0x0 0x0 revert
 ```
-{:file='16 Selector Switch.huff'}
 
 You can fit more than 16 labels into a push table if each label is smaller than 16 bits. This
 will almost certainly be the case as the current contract size limit is 24kB meaning the largest
@@ -692,7 +681,7 @@ labels may take up even less space. However, an important thing to note is that 
 your labels is not a power of 2 you'll need an additional push and multiplication operation to
 compute the shift for the lookup. Example with jump label size of 12-bits (`0xc` in hexadecimal):
 
-```
+``` {file="12-bit labels.huff"}
 // Gets selector.
 pc calldataload 0xe0 shr // [selector]
 [JUMP_TABLE]             // [table]
@@ -711,7 +700,6 @@ FUNCTION_LOGIC()
 error_dest:
   0x0 0x0 revert
 ```
-{:file='12-bit labels.huff'}
 
 #### Table Trees
 Push tables can be extended to support even more functions by creating a shallow tree
@@ -724,7 +712,7 @@ groups no larger than 16, with each group able to have their own range.
 
 As an example imagine a contract with 128-functions:
 
-```
+``` {file="128 Randomly generated function selectors"}
 0x4482d182 0xf5d05a80 0x24ce2433 0x82c35051 0x9eb17fb7 0x4802a7fd 0x2c0e5bac 0xf8313123
 0x4e2464cd 0x9d5f65e1 0x0fa9584d 0x6f019090 0xf4f3fbb8 0x29cd002a 0xb82bf507 0x4c0656c3
 0xbd0a5449 0x59327a62 0x3c253f7f 0x969e72a9 0x0a7a2ceb 0x5c46eeab 0xac4ab926 0x84089c91
@@ -742,11 +730,10 @@ As an example imagine a contract with 128-functions:
 0x30aa9aae 0x21770e06 0x88e13c98 0x9ff7735a 0x0d2c39db 0x656f06d0 0x5971a031 0x4925d035
 0x042a2f53 0x50fce891 0xb673685b 0xa54741fc 0x9c527625 0xa55cf11c 0x2ba1c786 0x3bd3b8ec
 ```
-{:file="128 Randomly generated function selectors"}
 
 You can then find a 4-bit mask that splits the selectors into distinct groups:
 
-```
+``` {file="Selectors grouped by a set of bits"}
 root mask: 00000000000000000000000000001111
 group (0000):
   gmask: 00000000000000000000000001111000
@@ -785,14 +772,13 @@ group (1111):
   gmask: 00000000000000000001111000000000
   [0x3c253f7f,0xe850db0f,0xb84df3af,0x81a6d8df,0x94a40bdf,0x07dcb7bf]
 ```
-{:file="Selectors grouped by a set of bits"}
 
 #### Table in Code
 As an alternative to using the `PUSH` opcode to store & load lookup tables, which limits you to
 32 bytes at a time you can store larger lookup tables directly in the bytecode and load the target
 label with `CODECOPY`. In Huff this is enabled by the jump-table syntax:
 
-```
+``` {file="Huff Jump Tables"}
 // Example for non-packed table from Huff's docs
 #define jumptable SWITCH_TABLE {
     jump_one jump_two jump_three jump_four
@@ -809,7 +795,6 @@ label with `CODECOPY`. In Huff this is enabled by the jump-table syntax:
 }
 
 ```
-{:file='Huff Jump Tables'}
 
 While this approach lends itself well to larger selectors sets it does use more gas than a 1-level
 push table as you need to copy the jump dest into memory using `CODECOPY` and then load it using
@@ -828,7 +813,7 @@ determination_
 
 In Huff:
 
-```
+``` {file="Direct Jump Selector Switch in Huff"}
 GET_SELECTOR()             // [selector]
 dup1 GET_IND()             // [index, selector]
 [SPACING] mul [OFFSET] add // [jump_dest, selector]
@@ -847,7 +832,6 @@ stop stop // ......
 revert_dest:
   0x0 0x0 revert
 ```
-{:file='Direct Jump Selector Switch in Huff'}
 
 Depending on your chosen selector indexing method, entire code sections may have to be empty with
 only a revert at the beginning to catch incorrect selectors. The "Selector Check" code
@@ -864,13 +848,13 @@ destination can simply be set to the actual functions instead of the revert code
 add 1 gas to the runtime gas cost due to the added `JUMPDEST`. Rearranging the code makes it look
 like this:
 
+> [!NOTE]
 > The blocks are not meant to be an accurate, proportional display of bytecode size but rather
 > a rough, visual representation
-{:.prompt-info}
 
 ![Linear If-Else Switch Flow Chart](/assets/images/23-01-better-switches/padded-code-2.svg)
 
-```
+``` {file="Compact Direct Jump Selector Switch in Huff"}
 GET_SELECTOR()             // [selector]
 dup1 GET_IND()             // [index, selector]
 [SPACING] mul [OFFSET] add // [jump_dest, selector]
@@ -898,7 +882,6 @@ fn2:
 fn3:
   // Code for function 3
 ```
-{:file='Compact Direct Jump Selector Switch in Huff'}
 
 The packed block of selector-checks and reverts is also why I like to call this approach the "code
 as table" approach because while it's not exactly a lookup table, the contract's code acts like one by
@@ -930,14 +913,14 @@ dispatcher:
 For a binary search function dispatcher you can put a branch checking the `callvalue` at the very
 beginning:
 
+> [!TIP]
 > The `JUMPI` opcode jumps to the target destination whenever the condition value on the stack is
 > **non-zero**. This means you don't have to waste gas adding `ISZERO ISZERO` prior to a `JUMPI` for
 > condition values that may be >1. This fact also allows you to save gas in certain situations by
 > inverting conditions via the removal of a single `ISZERO` and swapping the code that is present
 > after the `JUMPI` and at the `JUMPDEST`.
-{: .prompt-tip}
 
-```
+``` {file="Payable Checking Branch In Huff"}
 // load selector
 pc calldataload 0xe0 shr
 
@@ -948,7 +931,6 @@ payable_fn_tree:
 // binary search function dispatcher with only ETH-accepting functions
 
 ```
-{:file="Payable Checking Branch In Huff"}
 
 
 This will make your contract smaller as you won't have to repeat callvalue checking code
@@ -966,14 +948,13 @@ regardless if they're payable or not. By only adding the check to the non-payabl
 payable functions cheaper. You can easily use the same `JUMPI` from the selector check for the
 callvalue check:
 
-```
+``` {file="16-Byte Non-Payable Selector Check"}
 selector_check_dest:
   <expected_selector> eq // [selector == expected_selector ? 1 : 0]
   callvalue lt           // [msg.value < selector == expected_selector ? 1 : 0]
   <final_function_dest> jumpi
   returndatasize returndatasize revert
 ```
-{:file="16-Byte Non-Payable Selector Check"}
 
 This above code works because the result of `EQ` in the EVM is either `0` or `1`, meaning that the resulting
 condition value can only be `1` if both the selector matched and the `msg.value` is strictly
@@ -1003,11 +984,10 @@ with the actual zero selector `0x00000000`. So how do you differentiate these ca
 eluded to, `CALLDATASIZE` will push the _length_ of calldata to the stack, this allows you to easily
 check which is which (if you have both in your contract):
 
-```
+``` {file="0-Selector vs. Receive-Fallback check in Huff"}
      calldatasize iszero receive_fn jumpi
 dup1 0x00000000 eq zero_selector_fn jumpi
 ```
-{:file="0-Selector vs. Receive-Fallback check in Huff"}
 
 The fact that `0` is pushed to the stack as the selector for the receive fallback is especially
 useful for constant gas dispatchers as you don't have to change your selector indexer or table
@@ -1039,13 +1019,13 @@ Non-payable Functions|60
 **Note:** _the gas cost does not include the cost to read the selector as I don't consider that part of
 the "dispatcher" and it's required regardless of the type of dispatcher you create._
 
+> [!NOTE]
 > **Update**:
 > The above gas cost figures are no longer fully accurate for METH's function dispatcher. This is
 > because for certain methods with checks e.g. `transfer`, METH now combines the selector-check with
 > the balance-check to save on gas by reducing the amount of unique `JUMPI` instructions. The cost
 > of the `JUMPI` is therefore no longer solely carried by the dispatcher and is in practice reduced
 > depending how you want to attribute its costs.
-{: .prompt-info}
 
 The dispatcher is so efficient because of how the selectors are laid out. Specifically, the highest
 8-bits of the selectors are unique for all functions. 8-bits or 0-255 is a small enough range where
@@ -1112,13 +1092,13 @@ and each block being padded to 16 bytes large the function dispatcher alone is 4
 However, this is a worthy tradeoff to me as the cost of the contract's size is one-time and paid at
 deployment vs. the runtime gas cost which will continuously be paid by all users of METH.
 
+> [!NOTE]
 > **Update**:
 > METH has moved to using the "padded function" approach whereby each destination is 64-bytes large,
 > blowing up the contract's size to 16kB (the majority of which is padding). This is mainly to allow
 > for `JUMPI` reuse between the selector-check and other checks. Due to certain functions being
 > larger than 64-bytes they overflow into the next block meaning certain unimplemented selectors
 > will revert exceptionally (using all gas) rather than being simply reverted.
-{: .prompt-info}
 
 ## Efficient Function Dispatchers Post EIP-4200
 
